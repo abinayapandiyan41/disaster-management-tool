@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+0<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Dashboard</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        #map {
+            height: 500px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Real-Time Disaster Dashboard</h1>
+    <div id="map"></div>
+    
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        const map = L.map('map').setView([20, 0], 2);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
+
+        async function fetchDisasters() {
+            const response = await fetch('/disasters');
+            const data = await response.json();
+
+            data.forEach(disaster => {
+                const coords = disaster.coordinates;
+                L.marker([coords[1], coords[0]]).addTo(map)
+                    .bindPopup(`<b>Location:</b> ${disaster.place}<br><b>Magnitude:</b> ${disaster.magnitude}`);
+            });
+        }
+
+        fetchDisasters();
+        setInterval(fetchDisasters, 60000);  // Fetch every 60 seconds
+    </script>
+</body>
+</html>
